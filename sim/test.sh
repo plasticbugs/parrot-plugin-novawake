@@ -155,11 +155,11 @@ if wanted novawake-usb; then
     expect 'usb: the port is a host' 'back to the menu'
 fi
 if wanted novawake-card; then
-    # The save src/main.c writes as it comes: SAVE_FILE in SAVE_FOLDER, 512 bytes,
-    # SAVE_MAGIC then a run count at byte 8, and its exit function's last
-    # write on the way back. When your plugin saves something else, change
-    # save= and magic=, or check your own file in place of the last line.
-    save='/Nova Wake/NOVAWAKE.SAV' magic=NOVAWAK1
+    # Nova Wake's save: 512 bytes, two copies of the record (the best scores,
+    # the yoke and the furthest stage) at 0 and 256, each with SAVE_MAGIC, a
+    # count and a sum: test/savecheck.py reads it as src/main.c does. A new
+    # card gets the defaults once, as save 1.
+    save='/Nova Wake/NOVAWAKE.SAV'
     run novawake-nocard "$kit/src" --ms 1500
     expect 'back to the menu'
     tree "$out/card"     # (no /Nova Wake: the plugin makes it)
@@ -167,7 +167,11 @@ if wanted novawake-card; then
         run "novawake-card-folder-$n" "$kit/src" --card "$out/card" --ms 2500
         expect 'back to the menu' "on_exit's function"
     done
-    save_check "$out/card$save" "$magic" 2
+    if [ -z "$skip" ]; then
+        if got=$("$py" -I "$kit/test/savecheck.py" "$out/card$save" 2>&1) && case $got in "save 1, "*) true ;; *) false ;; esac
+        then echo "  the folder: $(basename "$save"): $got"
+        else fail "$out/card$save: $got (wanted save 1)"; fi
+    fi
 fi
 # ---- the examples ----
 # (left out with examples/: tools/new-plugin.py --examples keeps them)
