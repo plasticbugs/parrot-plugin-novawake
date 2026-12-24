@@ -33,7 +33,7 @@ cvcart_features(nova_wake PADS CARD)
 
 # The plugin (docs/plugin-rules.md): the ID is yours for good; the version
 # is the release's tag without its v.
-cvcart_plugin(nova_wake ID plasticbugs.novawake NAME "Nova Wake" VERSION 0.1.0 BY "plasticbugs"
+cvcart_plugin(nova_wake ID plasticbugs.novawake NAME "Nova Wake" VERSION 0.1.1 BY "plasticbugs"
               ICON src/icon.txt README README.md FILE NOVAWAKE.CVP
               HOME "/Nova Wake")
 
